@@ -1,4 +1,4 @@
-import { defineMiddleware } from "void/handler";
+import type { Next } from "hono";
 
 const HTML_NONCE_PLACEHOLDER = "__NONCE__";
 
@@ -18,7 +18,7 @@ function buildContentSecurityPolicy(nonce: string) {
   ].join("; ");
 }
 
-export default defineMiddleware(async (c, next) => {
+export default async function security(c: { res: Response }, next: Next) {
   await next();
 
   if (!c.res.headers.get("content-type")?.includes("text/html")) return;
@@ -39,4 +39,4 @@ export default defineMiddleware(async (c, next) => {
   headers.set("Cache-Control", "no-store");
   headers.delete("Content-Length");
   headers.delete("ETag");
-});
+}
